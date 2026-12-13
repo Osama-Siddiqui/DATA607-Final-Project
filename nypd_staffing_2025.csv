@@ -1,0 +1,126 @@
+year,quarter,report_date,bureau,command,row_type,uniformed,civilians,source_file
+2025,1,2025-03-31,Patrol Services Bureau,Patrol Services Bureau,bureau_total,14791,992,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Patrol Services Bureau,Specialized Units,command,498,2,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Patrol Services Bureau,PSB Borough Commands,command,772,42,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Patrol Services Bureau,Precincts,command,13267,923,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Patrol Services Bureau,Patrol Services,command,254,25,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Chief of Special Operations,bureau_total,1150,61,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Strategic Response Group,command,447,16,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Canine Unit,command,41,1,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Chief of Special Operations,command,34,4,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Emergency Service Unit,command,351,7,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Aviation Unit,command,65,2,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Mounted Unit,command,49,25,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Special Operations,Harbor Unit,command,163,6,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Transportation,Chief of Transportation,bureau_total,384,2706,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Transportation,Traffic Operations District,command,322,2700,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Chief of Transportation,Transportation Bureau,command,62,6,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Transit Bureau,Transit Bureau,bureau_total,3025,106,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Transit Bureau,Other,command,578,17,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Transit Bureau,Transit Districts,command,2447,89,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Housing Bureau,Housing Bureau,bureau_total,1792,89,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Housing Bureau,Other,command,111,11,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Housing Bureau,PSA,command,1681,78,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Detective Bureau,Detective Bureau,bureau_total,4501,493,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Detective Bureau,Fugitive Enforcement Division,command,372,11,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Detective Bureau,Other,command,4129,482,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Community Affairs Bureau,Community Affairs Bureau,bureau_total,138,3578,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Community Affairs Bureau,School Safety,command,138,3578,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Intelligence & Counterterrorism Bureau,Intelligence & Counterterrorism Bureau,bureau_total,1617,99,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Intelligence & Counterterrorism Bureau,DCI,command,1063,74,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,Intelligence & Counterterrorism Bureau,DCCT,command,554,25,1Q-2025-Staffing-Report.xlsx
+2025,1,2025-03-31,,Operational Total,operational_total,27398,8124,1Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Patrol Services Bureau,Patrol Services Bureau,bureau_total,15010,978,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Patrol Services Bureau,Specialized Units,command,317,2,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Patrol Services Bureau,PSB Borough Commands,command,819,43,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Patrol Services Bureau,Precincts,command,13654,907,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Patrol Services Bureau,Patrol Services,command,220,26,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Chief of Special Operations,bureau_total,1140,62,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Strategic Response Group,command,436,15,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Canine Unit,command,39,1,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Chief of Special Operations,command,37,4,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Emergency Service Unit,command,335,7,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Aviation Unit,command,62,2,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Mounted Unit,command,46,27,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Special Operations,Harbor Unit,command,185,6,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Transportation,Chief of Transportation,bureau_total,377,2607,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Transportation,Traffic Operations District,command,308,2602,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Transportation,Transportation Bureau,command,69,5,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Transit Bureau,Transit Bureau,bureau_total,2642,96,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Transit Bureau,Other,command,599,16,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Transit Bureau,Transit Districts,command,2043,80,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Housing Bureau,Housing Bureau,bureau_total,1819,85,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Housing Bureau,Other,command,108,10,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Housing Bureau,PSA,command,1711,75,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Detective Bureau,Detective Bureau,bureau_total,4594,483,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Detective Bureau,Fugitive Enforcement Division,command,366,11,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Detective Bureau,Other,command,4228,472,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Community Affairs,Chief of Community Affairs,bureau_total,126,3506,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,Chief of Community Affairs,School Safety,command,126,3506,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,DC Intelligence & CT,DC Intelligence & CT,bureau_total,1609,94,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,DC Intelligence & CT,DCI,command,1061,72,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,DC Intelligence & CT,DCCT,command,548,22,2Q-2025-Staffing-Report.xlsx
+2025,2,2025-06-30,,Operational Total,operational_total,27317,7911,2Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Patrol Services Bureau,Patrol Services Bureau,bureau_total,15121,1023,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Patrol Services Bureau,Specialized Units,command,296,2,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Patrol Services Bureau,PSB Borough Commands,command,792,40,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Patrol Services Bureau,Precincts,command,13818,953,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Patrol Services Bureau,Patrol Services,command,215,28,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Chief of Special Operations,bureau_total,1115,61,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Strategic Response Group,command,437,13,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Canine Unit,command,35,1,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Chief of Special Operations,command,42,4,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Emergency Service Unit,command,319,7,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Aviation Unit,command,60,2,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Mounted Unit,command,47,28,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Special Operations,Harbor Unit,command,175,6,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Transportation,Chief of Transportation,bureau_total,361,2677,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Transportation,Traffic Operations District,command,294,2672,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Chief of Transportation,Transportation Bureau,command,67,5,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Transit Bureau,Transit Bureau,bureau_total,2553,102,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Transit Bureau,Other,command,602,16,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Transit Bureau,Transit Districts,command,1951,86,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Housing Bureau,Housing Bureau,bureau_total,1871,88,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Housing Bureau,Other,command,106,11,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Housing Bureau,PSA,command,1765,77,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Detective Bureau,Detective Bureau,bureau_total,4499,489,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Detective Bureau,Fugitive Enforcement Division,command,354,11,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,Detective Bureau,Other,command,4145,478,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,First Deputy Commissioner,First Deputy Commissioner,bureau_total,84,3517,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,First Deputy Commissioner,School Safety,command,84,3517,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,DC Intelligence & CT,DC Intelligence & CT,bureau_total,1543,95,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,DC Intelligence & CT,DCI,command,1049,73,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,DC Intelligence & CT,DCCT,command,494,22,3Q-2025-Staffing-Report.xlsx
+2025,3,2025-09-30,,Operational Total,operational_total,27127,8052,3Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Patrol Services Bureau,Patrol Services Bureau,bureau_total,14848,999,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Patrol Services Bureau,Specialized Units,command,291,2,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Patrol Services Bureau,PSB Borough Commands,command,749,41,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Patrol Services Bureau,Precincts,command,13569,927,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Patrol Services Bureau,Patrol Services,command,239,29,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Chief of Special Operations,bureau_total,1126,64,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Strategic Response Group,command,410,14,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Behavioral Health,command,14,2,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Canine Unit,command,49,1,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Chief of Special Operations,command,39,4,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Emergency Service Unit,command,339,7,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Aviation Unit,command,61,2,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Mounted Unit,command,46,28,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Special Operations,Harbor Unit,command,168,6,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Transportation,Chief of Transportation,bureau_total,382,2598,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Transportation,Traffic Operations District,command,311,2589,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Chief of Transportation,Transportation Bureau,command,71,9,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Transit Bureau,Transit Bureau,bureau_total,2379,101,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Transit Bureau,Other,command,624,17,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Transit Bureau,Transit Districts,command,1755,84,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Housing Bureau,Housing Bureau,bureau_total,1780,83,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Housing Bureau,Other,command,107,11,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Housing Bureau,PSA,command,1673,72,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Detective Bureau,Detective Bureau,bureau_total,5068,484,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Detective Bureau,Fugitive Enforcement Division,command,388,11,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,Detective Bureau,Other,command,4680,473,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,First Deputy Commissioner,First Deputy Commissioner,bureau_total,84,3417,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,First Deputy Commissioner,School Safety,command,84,3417,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,DC Intelligence & CT,DC Intelligence & CT,bureau_total,1521,94,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,DC Intelligence & CT,DCI,command,962,70,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,DC Intelligence & CT,DCCT,command,559,24,4Q-2025-Staffing-Report.xlsx
+2025,4,2025-12-31,,Operational Total,operational_total,27188,7840,4Q-2025-Staffing-Report.xlsx
