@@ -1,2 +1,3 @@
-#Data 607 Final Project
+##Data 607 Final Project
+
 This repository contains my DATA 607 Final Project for the CUNY School of Professional Studies, Fall 2026. The project examines the relationship between NYPD staffing levels, parking-related 311 complaints, and recorded complaint closure times across New York City in 2025. Using R, Tidyverse, Quarto, and the NYC Open Data API, I acquired, cleaned, transformed, and analyzed over 817,000 service requests and integrated them with quarterly NYPD staffing reports. The findings highlight geographic differences in complaint volumes and closure times, as well as potential relationships between staffing levels and complaint resolution. This repository includes the Quarto source file and consolidated NYPD staffing dataset to support reproducibility. ChatGPT was used extensively to assist with programming, troubleshooting, data transformation, visualization, and report preparation.
