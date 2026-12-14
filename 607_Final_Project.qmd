@@ -1,0 +1,973 @@
+---
+title: "NYC 311 Parking Complaints and NYPD Resource Allocation"
+author: "Osama Siddiqui"
+subtitle: "DATA 607 - Final Project"
+date: "2026-12-14"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    embed-resources: true
+    number-sections: true
+---
+
+### Introduction
+
+As a driver in New York City, I have experienced situations where vehicles were illegally parked or blocked access to parking spaces. On two occasions, I submitted complaints through NYC 311 but did not observe an officer arrive to address the issue. This made me interested in understanding whether police resource allocation may be related to how parking complaints are handled across the city.
+
+This project uses NYC 311 service request data and NYPD staffing reports from 2025 to examine geographic differences in parking complaint volumes and recorded resolution times across the five boroughs. It also investigates the relationship between quarterly NYPD staffing levels and complaint closure times at the citywide level. The analysis focuses on illegal parking, blocked driveways, and abandoned vehicles.
+
+### Research Question
+
+How do quarterly changes in NYPD staffing levels relate to parking-related 311 complaint volumes and recorded resolution times in NYC during 2025?
+
+```{=html}
+<!--
+#install.packages(c(
+#  "tidyverse",
+#  "lubridate",
+#  "httr",
+#  "jsonlite",
+#  "knitr"
+#))
+-->
+```
+
+## Data Acquisition
+
+```{r}
+
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(httr)
+library(jsonlite)
+library(knitr)
+```
+
+### NYC 311 Service Requests
+
+The first dataset was obtained from NYC Open Data, which provides publicly available records of 311 service requests submitted throughout New York City.
+
+The dataset contains information about complaint types, responsible agencies, geographic locations, complaint creation dates, closure dates, and complaint statuses.
+
+Since the original dataset contains millions of records, the Socrata API was used to retrieve only parking-related complaints assigned to the NYPD during the 2025 calendar year.
+
+Source: <https://data.cityofnewyork.us/d/erm2-nwe9>
+
+**Retrieving the data set**
+
+```{r}
+#| label: acquire-311-data
+#| cache: true
+
+# NYC Open Data API endpoint
+api_url <- "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
+
+# Select required columns
+selected_fields <- paste(
+  "unique_key",
+  "created_date",
+  "closed_date",
+  "agency",
+  "complaint_type",
+  "descriptor",
+  "borough",
+  "status",
+  sep = ","
+)
+
+# Filter for 2025 parking complaints
+where_clause <- paste(
+  "created_date >= '2025-01-01T00:00:00.000'",
+  "AND created_date < '2026-01-01T00:00:00.000'",
+  "AND agency = 'NYPD'",
+  "AND complaint_type IN",
+  "('Illegal Parking', 'Blocked Driveway', 'Abandoned Vehicle')"
+)
+
+# Define local backup location
+backup_file <- "data/parking_complaints_2025.rds"
+
+# Check whether a backup already exists
+if (file.exists(backup_file)) {
+  
+  parking_raw <- readRDS(backup_file)
+  
+  message("Data loaded from local backup.")
+  
+} else {
+  
+  # Initialize pagination
+  batch_size <- 25000
+  offset <- 0
+  results <- list()
+  
+  # Retrieve data in batches
+  repeat {
+    
+    response <- GET(
+      api_url,
+      query = list(
+        "$select" = selected_fields,
+        "$where" = where_clause,
+        "$limit" = format(
+          batch_size, scientific = FALSE, trim = TRUE
+        ),
+        "$offset" = format(
+          offset, scientific = FALSE, trim = TRUE
+        ),
+        "$order" = "unique_key ASC"
+      ),
+      timeout(120)
+    )
+    
+    response_text <- content(
+      response,
+      "text",
+      encoding = "UTF-8"
+    )
+    
+    # Display detailed API errors
+    if (status_code(response) != 200) {
+      stop(response_text)
+    }
+    
+    batch <- fromJSON(response_text)
+    
+    # Stop when no additional records exist
+    if (NROW(batch) == 0) {
+      break
+    }
+    
+    # Store current batch
+    results[[length(results) + 1]] <- batch
+    
+    # Display progress
+    message(
+      "Downloaded: ",
+      format(
+        offset + nrow(batch),
+        big.mark = ",",
+        scientific = FALSE
+      )
+    )
+    
+    # Stop after the final batch
+    if (nrow(batch) < batch_size) {
+      break
+    }
+    
+    # Move to the next batch
+    offset <- offset + batch_size
+    
+    Sys.sleep(0.5)
+  }
+  
+  # Combine all retrieved records
+  parking_raw <- bind_rows(results)
+  
+  # Validate before saving
+  stopifnot(
+    nrow(parking_raw) > 0,
+    ncol(parking_raw) == 8
+  )
+  
+  # Save local backup
+  dir.create("data", showWarnings = FALSE)
+  saveRDS(parking_raw, backup_file)
+  
+  message("API download completed and backup saved.")
+}
+
+# Confirm successful data acquisition
+stopifnot(
+  nrow(parking_raw) > 0,
+  ncol(parking_raw) == 8
+)
+
+# Display dataset dimensions
+dim(parking_raw)
+
+# Preview data
+head(parking_raw)
+```
+
+```{r}
+response <- GET(
+  api_url,
+  query = list(
+    "$select" = "complaint_type,count(*) AS total",
+    "$where" = paste(
+      "created_date >= '2025-01-01T00:00:00.000'",
+      "AND created_date < '2026-01-01T00:00:00.000'",
+      "AND agency = 'NYPD'",
+      "AND complaint_type IN ('Illegal Parking',",
+      "'Blocked Driveway', 'Abandoned Vehicle')"
+    ),
+    "$group" = "complaint_type"
+  )
+)
+
+status_code(response)
+
+cat(content(response, "text", encoding = "UTF-8"))
+```
+
+```{=html}
+<!--
+Save and inspect the data**
+dir.create("data", showWarnings = FALSE)
+
+saveRDS(
+  parking_raw,
+  "data/parking_complaints_2025.rds"
+)
+
+file.exists("data/parking_complaints_2025.rds")
+-->
+```
+
+**Validate the dataset**
+
+```{r}
+#| label: validate-311-data
+
+# Expected counts from initial API query
+expected_counts <- tibble(
+  complaint_type = c(
+    "Abandoned Vehicle",
+    "Blocked Driveway",
+    "Illegal Parking"
+  ),
+  expected_records = c(
+    67903,
+    172723,
+    577257
+  )
+)
+
+validation <- parking_raw %>%
+  count(complaint_type, name = "actual_records") %>%
+  full_join(expected_counts, by = "complaint_type") %>%
+  mutate(
+    difference = actual_records - expected_records
+  )
+
+kable(
+  validation,
+  caption = "API Data Retrieval Validation",
+  format.args = list(big.mark = ",")
+)
+
+# Check for duplicate complaint IDs
+sum(duplicated(parking_raw$unique_key))
+```
+
+## Data Cleaning and Transformation
+
+Following successful data acquisition, the dataset contained 817,883 records and eight variables. Before conducting the analysis, several data cleaning and transformation operations were performed to ensure consistency and reliability.
+
+Duplicate service requests were identified using the unique complaint identifier. Creation and closure timestamps were converted into date-time objects, and borough names were standardized. Records outside the five recognized NYC boroughs were excluded.
+
+Complaint resolution time was calculated as the difference between the creation date and the recorded closure date, measured in hours. Records with missing closure dates, negative resolution times, or statuses other than closed were excluded from resolution time calculations but retained for complaint volume analysis.
+
+Additional variables representing the month and quarter were created to support temporal analysis and integration with quarterly NYPD staffing reports.
+
+**Inspecting missing values**
+
+```{r}
+#| label: missing-values
+
+missing_values <- parking_raw %>%
+  summarise(
+    across(everything(), ~sum(is.na(.)))
+  ) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "missing_records"
+  ) %>%
+  mutate(
+    missing_percentage = round(
+      missing_records / nrow(parking_raw) * 100, 2
+    )
+  )
+
+kable(
+  missing_values,
+  caption = "Missing Values in Original Dataset"
+)
+```
+
+**Clean and transform data**
+
+```{r}
+#| label: clean-311-data
+
+parking_clean <- parking_raw %>%
+  
+  distinct(unique_key, .keep_all = TRUE) %>%
+  
+  mutate(
+    created_date = ymd_hms(
+      created_date,
+      tz = "America/New_York"
+    ),
+    closed_date = ymd_hms(
+      closed_date,
+      tz = "America/New_York"
+    ),
+    borough = str_to_title(str_squish(borough)),
+    status = str_to_title(str_squish(status))
+  ) %>%
+  
+  filter(
+    borough %in% c(
+      "Bronx",
+      "Brooklyn",
+      "Manhattan",
+      "Queens",
+      "Staten Island"
+    )
+  ) %>%
+  
+  mutate(
+    year = year(created_date),
+    month = month(created_date, label = TRUE),
+    quarter = quarter(created_date),
+    
+    resolution_hours = as.numeric(
+      difftime(
+        closed_date,
+        created_date,
+        units = "hours"
+      )
+    ),
+    
+    resolution_hours = if_else(
+      status == "Closed" &
+        !is.na(resolution_hours) &
+        resolution_hours >= 0,
+      resolution_hours,
+      NA_real_
+    )
+  )
+
+glimpse(parking_clean)
+```
+
+**Asses data quality after cleaning**
+
+```{r}
+#| label: data-quality
+
+data_quality <- tibble(
+  Metric = c(
+    "Original records",
+    "Cleaned records",
+    "Records removed",
+    "Duplicate complaint IDs",
+    "Valid resolution times",
+    "Missing or invalid resolution times"
+  ),
+  Count = c(
+    nrow(parking_raw),
+    nrow(parking_clean),
+    nrow(parking_raw) - nrow(parking_clean),
+    sum(duplicated(parking_raw$unique_key)),
+    sum(!is.na(parking_clean$resolution_hours)),
+    sum(is.na(parking_clean$resolution_hours))
+  )
+)
+
+kable(
+  data_quality,
+  caption = "Data Quality Assessment",
+  format.args = list(big.mark = ",")
+)
+```
+
+**Generating chart:**
+
+```{r}
+#| label: complaint-distribution
+#| fig-width: 9
+#| fig-height: 5
+
+complaint_summary <- parking_clean %>%
+  count(complaint_type, name = "total") %>%
+  mutate(
+    percentage = round(total / sum(total) * 100, 2)
+  )
+
+kable(
+  complaint_summary,
+  caption = "Distribution of Parking Complaints"
+)
+
+ggplot(
+  complaint_summary,
+  aes(
+    x = reorder(complaint_type, total),
+    y = total,
+    fill = complaint_type
+  )
+) +
+  geom_col(show.legend = FALSE) +
+  geom_text(
+    aes(label = scales::comma(total)),
+    hjust = -0.1
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "NYC Parking Complaints by Type",
+    subtitle = "January - December 2025",
+    x = NULL,
+    y = "Total Complaints",
+    caption = "Source: NYC Open Data"
+  ) +
+  theme_minimal()
+```
+
+**Borough Level Summary**
+
+```{r}
+#| label: borough-summary
+
+borough_summary <- parking_clean %>%
+  group_by(borough) %>%
+  summarise(
+    total_complaints = n(),
+    closed_complaints = sum(
+      status == "Closed", na.rm = TRUE
+    ),
+    valid_resolution_records = sum(
+      !is.na(resolution_hours)
+    ),
+    closure_percentage = round(
+      closed_complaints / total_complaints * 100, 4
+    ),
+    average_hours = round(
+      mean(resolution_hours, na.rm = TRUE), 2
+    ),
+    median_hours = round(
+      median(resolution_hours, na.rm = TRUE), 2
+    ),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_complaints))
+
+kable(
+  borough_summary,
+  caption = "Parking Complaint Summary by Borough",
+  format.args = list(big.mark = ",")
+)
+```
+
+**Quarterly aggregation**
+
+```{r}
+#| label: quarterly-summary
+
+quarterly_summary <- parking_clean %>%
+  group_by(borough, quarter) %>%
+  summarise(
+    total_complaints = n(),
+    valid_resolution_records = sum(
+      !is.na(resolution_hours)
+    ),
+    average_hours = mean(
+      resolution_hours, na.rm = TRUE
+    ),
+    median_hours = median(
+      resolution_hours, na.rm = TRUE
+    ),
+    closure_percentage = sum(
+      status == "Closed", na.rm = TRUE
+    ) / n() * 100,
+    .groups = "drop"
+  ) %>%
+  arrange(borough, quarter)
+
+kable(
+  quarterly_summary,
+  digits = 4,
+  caption = "Quarterly Parking Complaint Summary"
+)
+```
+
+## NYPD Staffing Data Acquisition
+
+The second dataset was obtained from the NYPD quarterly staffing reports for 2025. These reports provide information on uniformed and civilian personnel assigned to operational commands performing enforcement functions.
+
+The four reports were available in Microsoft Excel format. Although each report contained similar information, differences in spreadsheet layouts and column positions required additional data transformation before the reports could be combined.
+
+The reports provide aggregate staffing figures for operational commands rather than individual geographic boroughs. Consequently, staffing analysis was conducted at the citywide quarterly level, while geographic differences in parking complaints were analyzed separately.
+
+Source: <https://www.nyc.gov/site/nypd/stats/reports-analysis/staffing-report.page>
+
+**NYPD Staffing data acquisition**
+
+```{r}
+#| label: acquire-staffing-data
+
+staffing_url <- "https://raw.githubusercontent.com/Osama-Siddiqui/DATA607-Final-Project/refs/heads/main/nypd_staffing_2025.csv"
+
+staffing_raw <- read_csv(
+  staffing_url,
+  show_col_types = FALSE
+)
+
+dim(staffing_raw)
+glimpse(staffing_raw)
+```
+
+The consolidated NYPD staffing dataset was imported directly from a public GitHub repository. The dataset was filtered to retain operational commands relevant to the research question. It was then transformed from long to wide format to facilitate integration with the quarterly 311 complaint dataset. Bureau totals and their subordinate commands were treated separately to avoid double-counting personnel.
+
+**Filter and transform staffing data**
+
+```{r}
+#| label: transform-staffing-data
+
+staffing_clean <- staffing_raw %>%
+  filter(
+    command %in% c(
+      "Patrol Services Bureau",
+      "Precincts",
+      "Traffic Operations District",
+      "Operational Total"
+    )
+  ) %>%
+  mutate(
+    total_personnel = uniformed + civilians
+  )
+
+staffing_quarterly <- staffing_clean %>%
+  mutate(
+    command = case_when(
+      command == "Patrol Services Bureau" ~ "patrol",
+      command == "Precincts" ~ "precinct",
+      command == "Traffic Operations District" ~ "traffic",
+      command == "Operational Total" ~ "operational"
+    )
+  ) %>%
+  select(
+    quarter,
+    command,
+    uniformed,
+    civilians
+  ) %>%
+  pivot_wider(
+    names_from = command,
+    values_from = c(uniformed, civilians),
+    names_glue = "{command}_{.value}"
+  ) %>%
+  arrange(quarter)
+
+kable(
+  staffing_quarterly,
+  caption = "Quarterly NYPD Staffing Summary"
+)
+```
+
+**Visualize Staffing changes**
+
+```{r}
+#| label: staffing-trends
+#| fig-width: 9
+#| fig-height: 5
+
+staffing_clean %>%
+  filter(
+    command %in% c(
+      "Patrol Services Bureau",
+      "Precincts"
+    )
+  ) %>%
+  ggplot(
+    aes(
+      x = quarter,
+      y = uniformed,
+      color = command
+    )
+  ) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_x_continuous(
+    breaks = 1:4,
+    labels = paste0("Q", 1:4)
+  ) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "NYPD Uniformed Staffing Trends",
+    subtitle = "Quarterly Staffing Levels in 2025",
+    x = "Quarter",
+    y = "Uniformed Personnel",
+    color = "Command",
+    caption = "Source: NYPD Quarterly Staffing Reports"
+  ) +
+  theme_minimal()
+```
+
+## **Data integration**
+
+Because the staffing reports do not contain individual geographic borough staffing counts, we will aggregate the complaint data at the citywide quarterly level before joining.
+
+**Aggregate complaint data**
+
+```{r}
+#| label: citywide-summary
+
+citywide_quarterly <- parking_clean %>%
+  group_by(quarter) %>%
+  summarise(
+    total_complaints = n(),
+    
+    valid_resolution_records = sum(
+      !is.na(resolution_hours)
+    ),
+    
+    average_hours = mean(
+      resolution_hours, na.rm = TRUE
+    ),
+    
+    median_hours = median(
+      resolution_hours, na.rm = TRUE
+    ),
+    
+    closure_percentage = sum(
+      status == "Closed", na.rm = TRUE
+    ) / n() * 100,
+    
+    .groups = "drop"
+  )
+
+kable(
+  citywide_quarterly,
+  digits = 2,
+  caption = "Citywide Quarterly Complaint Summary"
+)
+```
+
+**Join both Datasets (311 complaints and NYPD staffing)**
+
+```{r}
+#| label: integrate-datasets
+
+combined_data <- citywide_quarterly %>%
+  left_join(
+    staffing_quarterly,
+    by = "quarter",
+    relationship = "one-to-one"
+  ) %>%
+  mutate(
+    complaints_per_patrol_officer =
+      total_complaints / patrol_uniformed,
+    
+    complaints_per_precinct_officer =
+      total_complaints / precinct_uniformed,
+    
+    complaints_per_traffic_employee =
+      total_complaints /
+      (traffic_uniformed + traffic_civilians)
+  )
+
+# Validate the join
+stopifnot(
+  nrow(combined_data) == 4,
+  !anyNA(combined_data$patrol_uniformed)
+)
+
+combined_data %>%
+  select(
+    quarter,
+    total_complaints,
+    patrol_uniformed,
+    precinct_uniformed,
+    average_hours,
+    median_hours,
+    complaints_per_patrol_officer
+  ) %>%
+  kable(
+    digits = 2,
+    caption = "Integrated Staffing and Complaint Data"
+  )
+```
+
+**Data Analysis**
+
+Complaint volume relative to staffing
+
+```{r}
+#| label: complaint-staffing-ratio
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(
+  combined_data,
+  aes(
+    x = factor(quarter),
+    y = complaints_per_patrol_officer
+  )
+) +
+  geom_col(fill = "steelblue") +
+  geom_text(
+    aes(
+      label = round(
+        complaints_per_patrol_officer, 2
+      )
+    ),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Parking Complaints Relative to Patrol Staffing",
+    subtitle = "NYC Quarterly Comparison, 2025",
+    x = "Quarter",
+    y = "Complaints per Uniformed Patrol Employee",
+    caption = "Sources: NYC Open Data and NYPD Staffing Reports"
+  ) +
+  theme_minimal()
+```
+
+**Compare staffing with complaint resolution times**
+
+```{r}
+#| label: staffing-resolution
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(
+  combined_data,
+  aes(
+    x = patrol_uniformed,
+    y = median_hours
+  )
+) +
+  geom_point(size = 4, color = "steelblue") +
+  geom_text(
+    aes(label = paste0("Q", quarter)),
+    vjust = -1
+  ) +
+  labs(
+    title = "NYPD Staffing and Complaint Resolution Time",
+    subtitle = "Exploratory Quarterly Analysis",
+    x = "Uniformed Patrol Personnel",
+    y = "Median Closure Time (Hours)"
+  ) +
+  theme_minimal()
+```
+
+**Correlation Analysis**
+
+```{r}
+#| label: correlation-analysis
+
+correlation_results <- tibble(
+  comparison = c(
+    "Patrol Staffing vs Complaint Volume",
+    "Patrol Staffing vs Median Closure Time",
+    "Precinct Staffing vs Median Closure Time",
+    "Traffic Staffing vs Median Closure Time",
+    "Complaint-to-Patrol Ratio vs Median Closure Time"
+  ),
+  
+  correlation = c(
+    cor(
+      combined_data$patrol_uniformed,
+      combined_data$total_complaints
+    ),
+    
+    cor(
+      combined_data$patrol_uniformed,
+      combined_data$median_hours
+    ),
+    
+    cor(
+      combined_data$precinct_uniformed,
+      combined_data$median_hours
+    ),
+    
+    cor(
+      combined_data$traffic_uniformed +
+        combined_data$traffic_civilians,
+      combined_data$median_hours
+    ),
+    
+    cor(
+      combined_data$complaints_per_patrol_officer,
+      combined_data$median_hours
+    )
+  )
+) %>%
+  mutate(
+    direction = case_when(
+      correlation > 0 ~ "Positive",
+      correlation < 0 ~ "Negative",
+      TRUE ~ "None"
+    )
+  )
+
+kable(
+  correlation_results,
+  digits = 3,
+  caption = "Exploratory Pearson Correlation Analysis"
+)
+```
+
+Final result
+
+```{r}
+#| label: borough-resolution-comparison
+#| fig-width: 9
+#| fig-height: 5
+
+borough_summary %>%
+  select(
+    borough,
+    average_hours,
+    median_hours
+  ) %>%
+  pivot_longer(
+    cols = c(average_hours, median_hours),
+    names_to = "measure",
+    values_to = "hours"
+  ) %>%
+  mutate(
+    measure = recode(
+      measure,
+      average_hours = "Average",
+      median_hours = "Median"
+    )
+  ) %>%
+  ggplot(
+    aes(
+      x = reorder(borough, hours),
+      y = hours,
+      fill = measure
+    )
+  ) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "Average" = "steelblue",
+      "Median" = "darkorange"
+    )
+  ) +
+  labs(
+    title = "Parking Complaint Closure Times by Borough",
+    subtitle = "Comparison of Mean and Median, NYC 2025",
+    x = "Borough",
+    y = "Closure Time (Hours)",
+    fill = "Measure",
+    caption = "Source: NYC Open Data"
+  ) +
+  theme_minimal()
+```
+
+## Something New: Automated API Pagination and Local Data Caching
+
+One technique I explored in this project was automated API pagination combined with local data caching. Due to the size of the NYC 311 dataset, retrieving all relevant records in a single API request was not practical. I used a repeat loop with the Socrata API's `$limit` and `$offset` parameters to retrieve records in batches of 25,000 until all matching records were downloaded.
+
+One challenge I encountered was that R converted larger offset values into scientific notation, which caused the API to return an HTTP 400 error. I addressed this issue by explicitly formatting the pagination parameters as non-scientific character values.
+
+Additionally, I implemented a local caching mechanism using `saveRDS()`, `readRDS()`, and `file.exists()` to avoid repeatedly downloading more than 817,000 records whenever the Quarto document was rendered. The original API acquisition method remains available for users who do not have the local backup.
+
+These techniques helped improve the efficiency, reliability, and reproducibility of the data acquisition process.
+
+## Findings and Discussion
+
+### Data Quality
+
+The initial API extraction returned 817,883 parking-related service requests assigned to the NYPD during 2025. Following data cleaning, 817,853 records remained, representing approximately 99.996% of the original dataset.
+
+No duplicate complaint identifiers were identified. Of the cleaned records, 817,841 contained valid complaint resolution times, while only 12 records had missing or invalid resolution times. The high retention rate allowed the analysis to utilize nearly the entire population of retrieved service requests.
+
+### Geographic Distribution of Complaints
+
+Brooklyn recorded the highest number of parking-related complaints, with 310,379 service requests, followed by Queens with 286,367. Together, these two boroughs accounted for approximately 73% of all complaints in the cleaned dataset.
+
+Although Brooklyn and Queens received the largest number of complaints, the Bronx experienced the longest recorded closure times. The Bronx had an average closure time of 4.55 hours and a median closure time of 2.29 hours.
+
+In comparison, Manhattan had the shortest closure times, with an average of 1.91 hours and a median of 1.03 hours. The median closure time in the Bronx was more than twice that of Manhattan.
+
+These findings suggest that complaint volume alone may not adequately explain geographic differences in complaint resolution times.
+
+### Quarterly Complaint and Staffing Trends
+
+Citywide parking complaint volume increased from 197,088 in the first quarter to a peak of 209,262 in the third quarter before declining to 205,251 in the fourth quarter.
+
+Uniformed Patrol Services Bureau staffing followed a similar pattern, increasing from 14,791 personnel in the first quarter to 15,121 in the third quarter before declining to 14,848 in the fourth quarter.
+
+Despite an overall increase in complaint volume between the first and fourth quarters, the average recorded closure time decreased from 3.92 hours to 2.72 hours, representing an improvement of approximately 30.6%. Median closure time also decreased by approximately 18.6%.
+
+The number of quarterly parking complaints relative to uniformed patrol personnel increased from 13.32 in the first quarter to 13.84 in the third quarter and remained relatively stable at 13.82 in the fourth quarter.
+
+### Relationship Between Staffing and Resolution Times
+
+The exploratory Pearson correlation analysis identified a negative correlation of -0.663 between uniformed patrol staffing and median complaint closure time. This indicates that quarters with higher patrol staffing generally experienced shorter median closure times.
+
+Uniformed precinct staffing demonstrated a stronger negative correlation of -0.906 with median closure time.
+
+Interestingly, the relationship between complaint volume relative to patrol staffing and median closure time produced a correlation of -0.998. This was contrary to the initial expectation that higher complaint volume relative to available personnel would result in longer closure times.
+
+These results suggest that other operational, geographic, or seasonal factors may contribute to complaint closure times. However, because the staffing analysis consists of only four quarterly observations, the correlations should be interpreted as descriptive findings rather than evidence of statistical significance or causation.
+
+## Conclusion
+
+The objective of this project was to examine how NYPD staffing levels relate to parking-related 311 complaint volumes and recorded resolution times in New York City during 2025.
+
+Using data obtained from the NYC Open Data API and NYPD quarterly staffing reports, more than 817,000 parking-related service requests were analyzed. The results revealed substantial differences in complaint volume and closure times across the five boroughs.
+
+Brooklyn and Queens accounted for the majority of parking complaints, while the Bronx experienced the longest median closure time. Manhattan recorded the shortest median closure time, demonstrating that higher complaint volume does not necessarily correspond to longer resolution times.
+
+The citywide quarterly analysis identified negative correlations between uniformed patrol and precinct staffing levels and median complaint closure times. However, improvements in closure times also occurred while complaint volume relative to patrol staffing increased.
+
+Although the findings suggest a potential relationship between staffing and complaint closure times, the available data is insufficient to determine whether staffing changes directly caused these improvements.
+
+Future research could expand this analysis by incorporating precinct-level staffing information, additional years of complaint data, parking violation summonses, population density, and vehicle ownership statistics.
+
+This project demonstrates how publicly available datasets from different sources and formats can be acquired, cleaned, transformed, integrated, and analyzed to investigate a real-world public administration issue.
+
+## Limitations
+
+The analysis has several limitations that should be considered when interpreting the results.
+
+First, recorded 311 complaint closure times do not necessarily represent actual police response times. A complaint may be administratively closed without an officer arriving at the location or issuing a parking violation.
+
+Second, the NYPD staffing reports provide aggregate staffing figures by operational command rather than individual geographic boroughs. This prevented a direct comparison between borough-specific staffing levels and complaint closure times.
+
+Third, the staffing figures represent quarter-end snapshots and do not necessarily reflect average staffing levels throughout each quarter. The reports also do not identify how many personnel were specifically assigned to parking enforcement.
+
+Fourth, although the complaint dataset contains more than 817,000 records, the integrated staffing analysis consists of only four quarterly observations. Consequently, the correlation coefficients cannot be used to establish reliable causal relationships.
+
+Finally, the analysis does not account for other potentially influential variables, including population density, vehicle ownership, parking availability, seasonal patterns, enforcement priorities, and differences in complaint reporting behavior.\
+\
+**References**
+
+1.  NYC Open Data. 311 Service Requests.\
+    <https://data.cityofnewyork.us/d/erm2-nwe9>
+
+2.  NYC Open Data. Socrata API Endpoint for 311 Service Requests.\
+    <https://data.cityofnewyork.us/resource/erm2-nwe9.json>
+
+3.  New York City Police Department. Quarterly Staffing Reports, 2025.\
+    <https://www.nyc.gov/site/nypd/stats/reports-analysis/staffing-report.page>
+
+4.  Wickham, H., et al. (2019). Welcome to the Tidyverse. Journal of Open Source Software, 4(43), 1686.\
+    <https://doi.org/10.21105/joss.01686>
+
+## AI Acknowledgment
+
+OpenAI's ChatGPT was used as an AI-assisted research and programming tool in this project. Its contributions included troubleshooting R code, constructing API queries, consolidating the NYPD staffing reports (merging 4 excel files into 1), recommending data transformation techniques, and assisting with the drafting of the written report.
